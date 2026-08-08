@@ -5,7 +5,9 @@ import unittest
 
 from detox_game.ai import enumerate_moves
 from detox_game.config import DATA, ENERGY, GARBAGE
-from detox_game.core import Board, Pair
+from detox_game.core import Board, Pair, ResolveResult
+from detox_game.match import Match
+from detox_game.player import LockOutcome, PlayerState
 
 
 class PairTests(unittest.TestCase):
@@ -35,6 +37,14 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(board.grid[3][0], DATA)
         self.assertEqual(board.grid[4][2], DATA)
         self.assertEqual(board.hole_count(), 0)
+
+    def test_gravity_reports_moves_for_animation(self) -> None:
+        board = Board(width=2, height=5)
+        board.grid[1][0] = DATA
+        moves = board.gravity_moves()
+        self.assertEqual(len(moves), 1)
+        self.assertEqual((moves[0].from_y, moves[0].to_y), (1, 4))
+        self.assertEqual(board.grid[4][0], DATA)
 
     def test_group_of_four_is_removed(self) -> None:
         board = Board(width=4, height=5)
@@ -84,6 +94,50 @@ class AITests(unittest.TestCase):
             self.assertIsNotNone(board.landing_pair(candidate))
 
 
+class AnimationStateTests(unittest.TestCase):
+    def test_player_resolves_explosion_then_fall_over_time(self) -> None:
+        player = PlayerState("Test", random.Random(0))
+        for x in range(3):
+            player.board.grid[11][x] = DATA
+        player.active = Pair(3, 11, DATA, ENERGY, orientation=0)
+
+        self.assertIsNone(player.hard_drop())
+        self.assertEqual(player.resolution_phase, "exploding")
+
+        self.assertIsNone(player.update(0.7))
+        self.assertEqual(player.resolution_phase, "falling")
+        outcome = player.update(0.7)
+
+        self.assertIsNotNone(outcome)
+        assert outcome is not None
+        self.assertEqual(outcome.result.cleared, 4)
+        self.assertEqual(outcome.result.chains, 1)
+        self.assertEqual(player.board.grid[11][3], ENERGY)
+
+    def test_garbage_is_delivered_after_flight(self) -> None:
+        match = Match(seed=3)
+        attack = LockOutcome(ResolveResult(attack=3))
+        match.process_outcomes(attack, None)
+        self.assertEqual(match.right.pending_garbage, 0)
+        self.assertEqual(match.incoming_garbage("right"), 3)
+
+        match.update(1.0, False, False)
+
+        self.assertEqual(match.incoming_garbage("right"), 0)
+        self.assertEqual(match.right.pending_garbage, 3)
+
+    def test_pending_garbage_falls_before_next_pair(self) -> None:
+        player = PlayerState("Test", random.Random(1))
+        player.pending_garbage = 4
+
+        self.assertTrue(player.spawn())
+        self.assertIsNone(player.active)
+        self.assertEqual(player.resolution_phase, "falling")
+        self.assertEqual(len(player.fall_moves), 4)
+
+        outcome = player.update(1.0)
+        self.assertIsNotNone(outcome)
+
+
 if __name__ == "__main__":
     unittest.main()
-

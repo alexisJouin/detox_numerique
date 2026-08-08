@@ -1,12 +1,16 @@
 # Guide enseignant — Détox Numérique
 
-## Positionnement de la V1
+## Positionnement de la V2
 
 La solution fournie est volontairement complète et jouable, mais son moteur
 reste accessible : grille en listes de listes, objets simples, parcours en
 largeur et heuristique à un coup. Les fichiers séparent nettement logique,
 contrôles, duel, IA et rendu. Il est ainsi possible de distribuer uniquement le
 dossier `starter`, certaines classes ou l'ensemble du projet selon le niveau.
+
+La V2 ajoute une machine à états non bloquante pour les explosions, les chutes
+et l'envoi de déchets. Le document `ANIMATIONS_V2.md` peut servir de support sur
+le temps réel, l'interpolation et la séparation modèle–vue.
 
 La mécanique n'est pas reproduite au détail près d'un titre commercial. Le
 barème, l'IA, les personnages, l'interface et les graphismes sont propres au
@@ -117,10 +121,10 @@ Paramètres de difficulté :
 |---|---|---|
 | `config.py` | constantes et données immuables | types, tuples, dataclass |
 | `core.py` | règles pures du plateau | listes, BFS, ensembles, complexité |
-| `player.py` | état temporel d'un joueur | objets, temps, invariants |
+| `player.py` | état temporel et phases animées | objets, temps, machine à états |
 | `ai.py` | simulation et fonction de coût | recherche exhaustive, heuristique |
-| `match.py` | communication entre joueurs | décomposition, règles concurrentes |
-| `ui.py` | affichage procédural | coordonnées, couleurs, fonctions |
+| `match.py` | communication et projectiles | décomposition, règles concurrentes |
+| `ui.py` | sprites, interpolation et particules | coordonnées, temps, fonctions |
 | `game.py` | machine à états et événements | événementiel, boucle principale |
 
 L'absence d'import de Pygame dans `core.py` permet d'exécuter rapidement les
@@ -208,4 +212,3 @@ python -m compileall main.py detox_game tests
 Lancer ensuite une campagne et un duel local. Vérifier les deux dispositions de
 clavier utilisées dans la salle ; les touches sont regroupées dans
 `GameApp.handle_play_key` et se changent facilement.
-

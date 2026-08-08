@@ -33,7 +33,7 @@ class GameApp:
 
     def __init__(self) -> None:
         pygame.init()
-        pygame.display.set_caption("Détox Numérique — Bataille des éco-bits")
+        pygame.display.set_caption("Détox Numérique V2 — Bataille des éco-bits")
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
         self.renderer = Renderer(self.screen)
@@ -272,13 +272,26 @@ class GameApp:
     def draw_play(self) -> None:
         assert self.match is not None
         self.renderer.begin()
-        self.renderer.draw_board(self.match.left, 155, 155, ACCENT)
+        self.renderer.draw_board(
+            self.match.left,
+            155,
+            155,
+            ACCENT,
+            incoming=self.match.incoming_garbage("left"),
+        )
         right_accent = self.match.opponent.color if self.match.opponent else WARNING
-        self.renderer.draw_board(self.match.right, 909, 155, right_accent)
+        self.renderer.draw_board(
+            self.match.right,
+            909,
+            155,
+            right_accent,
+            incoming=self.match.incoming_garbage("right"),
+        )
         if self.match.mode == "campaign":
             self.draw_center_campaign()
         else:
             self.draw_center_local()
+        self.renderer.draw_garbage_flights(self.match.garbage_flights)
         self.renderer.text("P : pause  •  Échap : menu", (SCREEN_WIDTH // 2, 665), font=self.renderer.font_small, color=TEXT_MUTED, center=True)
         if self.paused:
             self.draw_overlay("PAUSE", "Appuie sur P pour reprendre")

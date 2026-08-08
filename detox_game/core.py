@@ -68,6 +68,20 @@ class ResolveResult:
     attack: int = 0
 
 
+@dataclass(frozen=True)
+class GravityMove:
+    """Trajet d'une cellule pendant une animation de gravité."""
+
+    x: int
+    from_y: int
+    to_y: int
+    kind: int
+
+    @property
+    def distance(self) -> int:
+        return self.to_y - self.from_y
+
+
 class Board:
     """Grille de jeu et algorithmes associés."""
 
@@ -125,6 +139,31 @@ class Board:
             self.grid[y][x] = kind
         return True
 
+    def gravity_moves(self) -> list[GravityMove]:
+        """Compacte les colonnes et décrit chaque déplacement effectué.
+
+        La grille reçoit immédiatement son état final. L'interface peut alors
+        masquer les destinations et dessiner les cellules entre ``from_y`` et
+        ``to_y``. Le moteur pur reste ainsi indépendant de Pygame.
+
+        Complexité : O(largeur × hauteur).
+        """
+
+        moves: list[GravityMove] = []
+        compacted = [[EMPTY for _ in range(self.width)] for _ in range(self.height)]
+        for x in range(self.width):
+            write_y = self.height - 1
+            for read_y in range(self.height - 1, -1, -1):
+                value = self.grid[read_y][x]
+                if value == EMPTY:
+                    continue
+                compacted[write_y][x] = value
+                if write_y != read_y:
+                    moves.append(GravityMove(x, read_y, write_y, value))
+                write_y -= 1
+        self.grid = compacted
+        return moves
+
     def apply_gravity(self) -> bool:
         """Fait tomber séparément toutes les cellules, colonne par colonne.
 
@@ -132,21 +171,7 @@ class Board:
         découle de cette étape. Complexité : O(largeur × hauteur).
         """
 
-        moved = False
-        for x in range(self.width):
-            write_y = self.height - 1
-            for read_y in range(self.height - 1, -1, -1):
-                value = self.grid[read_y][x]
-                if value == EMPTY:
-                    continue
-                if write_y != read_y:
-                    self.grid[write_y][x] = value
-                    self.grid[read_y][x] = EMPTY
-                    moved = True
-                write_y -= 1
-            for y in range(write_y, -1, -1):
-                self.grid[y][x] = EMPTY
-        return moved
+        return bool(self.gravity_moves())
 
     def _component(
         self,
@@ -186,18 +211,25 @@ class Board:
                     removable.update(component)
         return removable
 
-    def remove_once(self) -> tuple[int, int]:
-        """Supprime un étage de groupes et les déchets qui les touchent."""
+    def removable_with_garbage(
+        self,
+    ) -> tuple[set[tuple[int, int]], set[tuple[int, int]]]:
+        """Renvoie séparément les couleurs supprimées et les déchets adjacents."""
 
         colored = self.removable_cells()
-        if not colored:
-            return 0, 0
-
         adjacent_garbage: set[tuple[int, int]] = set()
         for x, y in colored:
             for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if self.inside(nx, ny) and self.grid[ny][nx] == GARBAGE:
                     adjacent_garbage.add((nx, ny))
+        return colored, adjacent_garbage
+
+    def remove_once(self) -> tuple[int, int]:
+        """Supprime un étage de groupes et les déchets qui les touchent."""
+
+        colored, adjacent_garbage = self.removable_with_garbage()
+        if not colored:
+            return 0, 0
 
         for x, y in colored | adjacent_garbage:
             self.grid[y][x] = EMPTY
@@ -322,4 +354,3 @@ class Board:
         """Itérateur pratique pour les statistiques et les tests."""
 
         return (value for row in self.grid for value in row)
-

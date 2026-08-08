@@ -2,11 +2,30 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import random
 
 from .ai import AIController
-from .config import Opponent
+from .config import GARBAGE_FLIGHT_DURATION, Opponent
 from .player import LockOutcome, PlayerState
+
+
+@dataclass
+class GarbageFlight:
+    """Vol visuel d'un paquet de déchets entre les deux plateaux."""
+
+    from_side: str
+    amount: int
+    elapsed: float = 0.0
+    duration: float = GARBAGE_FLIGHT_DURATION
+
+    @property
+    def progress(self) -> float:
+        return min(1.0, self.elapsed / self.duration)
+
+    @property
+    def target_side(self) -> str:
+        return "right" if self.from_side == "left" else "left"
 
 
 class Match:
@@ -40,6 +59,7 @@ class Match:
         self.finished = False
         self.winner: str | None = None
         self.elapsed = 0.0
+        self.garbage_flights: list[GarbageFlight] = []
         self.left.spawn()
         self.right.spawn()
 
@@ -69,8 +89,10 @@ class Match:
         mutual = min(left_attack, right_attack)
         left_attack -= mutual
         right_attack -= mutual
-        self.right.pending_garbage += left_attack
-        self.left.pending_garbage += right_attack
+        if left_attack:
+            self.garbage_flights.append(GarbageFlight("left", left_attack))
+        if right_attack:
+            self.garbage_flights.append(GarbageFlight("right", right_attack))
 
         if left_outcome is not None and self.left.active is None:
             self.left.spawn()
@@ -108,6 +130,7 @@ class Match:
         if self.finished:
             return
         self.elapsed += dt
+        self._update_garbage_flights(dt)
 
         left_outcome = self.left.update(dt, soft_left)
         right_outcome = self.right.update(dt, soft_right and not self.right.is_ai)
@@ -118,6 +141,28 @@ class Match:
             self.process_outcomes(left_outcome, right_outcome)
         else:
             self._check_winner()
+
+    def _update_garbage_flights(self, dt: float) -> None:
+        """Livre un paquet seulement lorsque son animation atteint la cible."""
+
+        remaining: list[GarbageFlight] = []
+        for flight in self.garbage_flights:
+            flight.elapsed += dt
+            if flight.progress < 1.0:
+                remaining.append(flight)
+                continue
+            target = self.right if flight.target_side == "right" else self.left
+            target.pending_garbage += flight.amount
+        self.garbage_flights = remaining
+
+    def incoming_garbage(self, side: str) -> int:
+        """Quantité actuellement visible en vol vers un joueur."""
+
+        return sum(
+            flight.amount
+            for flight in self.garbage_flights
+            if flight.target_side == side
+        )
 
     def _check_winner(self) -> None:
         left_lost = self.left.game_over
@@ -131,4 +176,3 @@ class Match:
             self.winner = "left"
         else:
             self.winner = "right"
-

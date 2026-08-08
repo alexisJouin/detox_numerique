@@ -14,6 +14,13 @@ SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 FPS = 60
 
+# Durées des animations de résolution. Elles sont séparées des règles afin de
+# pouvoir accélérer facilement la V2 sur les machines moins puissantes.
+EXPLOSION_DURATION = 0.62
+FALL_BASE_DURATION = 0.10
+FALL_PER_ROW_DURATION = 0.065
+GARBAGE_FLIGHT_DURATION = 0.82
+
 BOARD_WIDTH = 6
 BOARD_HEIGHT = 12
 CELL_SIZE = 36
@@ -180,4 +187,3 @@ CAMPAIGN = (
         (255, 73, 103),
     ),
 )
-
