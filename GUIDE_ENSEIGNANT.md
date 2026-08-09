@@ -1,6 +1,6 @@
 # Guide enseignant — Détox Numérique
 
-## Positionnement de la V2
+## Positionnement de la V3
 
 La solution fournie est volontairement complète et jouable, mais son moteur
 reste accessible : grille en listes de listes, objets simples, parcours en
@@ -11,6 +11,11 @@ dossier `starter`, certaines classes ou l'ensemble du projet selon le niveau.
 La V2 ajoute une machine à états non bloquante pour les explosions, les chutes
 et l'envoi de déchets. Le document `ANIMATIONS_V2.md` peut servir de support sur
 le temps réel, l'interpolation et la séparation modèle–vue.
+
+La V3 ajoute l'encodage des voisins sur quatre bits et 64 sprites connectés. Le
+document `SPRITES_CONNECTES.md` permet d'aborder masque binaire, opérateur `|`,
+correspondance entre données et ressources graphiques, ainsi que génération
+automatisée d'un atlas.
 
 La mécanique n'est pas reproduite au détail près d'un titre commercial. Le
 barème, l'IA, les personnages, l'interface et les graphismes sont propres au
@@ -129,6 +134,10 @@ Paramètres de difficulté :
 
 L'absence d'import de Pygame dans `core.py` permet d'exécuter rapidement les
 tests sur une machine sans affichage.
+
+`Board.connection_mask` constitue un exercice court intéressant : les quatre
+directions valent 1, 2, 4 et 8. Toutes leurs sommes sont uniques, ce qui fournit
+exactement les 16 indices de colonnes de l'atlas.
 
 ## Invariants intéressants à faire formuler
 

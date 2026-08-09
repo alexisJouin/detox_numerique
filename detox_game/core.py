@@ -350,6 +350,26 @@ class Board:
                     total += 1
         return total
 
+    def connection_mask(self, x: int, y: int) -> int:
+        """Encode les voisins identiques sur quatre bits.
+
+        Convention partagée avec l'atlas des sprites : nord=1, est=2,
+        sud=4 et ouest=8. Les 16 valeurs possibles couvrent toutes les formes
+        d'assemblage, de la cellule isolée à la croix complète.
+        """
+
+        if not self.inside(x, y):
+            return 0
+        kind = self.grid[y][x]
+        if kind not in NORMAL_KINDS:
+            return 0
+        mask = 0
+        for dx, dy, bit in ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8)):
+            nx, ny = x + dx, y + dy
+            if self.inside(nx, ny) and self.grid[ny][nx] == kind:
+                mask |= bit
+        return mask
+
     def values(self) -> Iterable[int]:
         """Itérateur pratique pour les statistiques et les tests."""
 

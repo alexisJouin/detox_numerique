@@ -33,7 +33,7 @@ class GameApp:
 
     def __init__(self) -> None:
         pygame.init()
-        pygame.display.set_caption("Détox Numérique V2 — Bataille des éco-bits")
+        pygame.display.set_caption("Détox Numérique V3 — Bataille des éco-bits")
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
         self.renderer = Renderer(self.screen)

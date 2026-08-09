@@ -1,4 +1,4 @@
-# Détox Numérique V2 — Bataille des éco-bits
+# Détox Numérique V3 — Bataille des éco-bits
 
 Jeu de réflexion compétitif en Python/Pygame, pensé comme projet de NSI. Deux
 capsules liées tombent dans une grille de 6 × 12. Former un groupe orthogonal
@@ -7,10 +7,10 @@ envoient des blocs de pollution au plateau adverse.
 
 Le projet reprend une **famille de mécaniques** de puzzle à paires tombantes,
 mais possède un univers, des personnages, des textes, une interface et des
-graphismes procéduraux originaux. Aucun nom, sprite, son, niveau ou fichier du
+graphismes originaux. Aucun nom, sprite, son, niveau ou fichier du
 jeu Mega Drive n'est inclus.
 
-## Fonctionnalités de la V2
+## Fonctionnalités de la V3
 
 - duel humain contre humain sur le même clavier ;
 - campagne solo de 13 niveaux contre une IA progressive ;
@@ -22,9 +22,12 @@ jeu Mega Drive n'est inclus.
 - chute interpolée de chaque cellule entre deux réactions en chaîne ;
 - projectiles gris visibles entre les plateaux, puis pluie de déchets ;
 - quatre sprites originaux aux silhouettes distinctes, avec rendu de secours ;
+- 16 états de connexion par type, soit 64 sprites assemblables ;
+- sélection automatique selon les voisins nord, est, sud et ouest ;
+- atlas, fichiers PNG individuels et script de régénération documenté ;
 - neutralisation des attaques simultanées ;
 - écran de menu, règles, pause, victoire, revanche et fin de campagne ;
-- graphismes entièrement produits par le code ;
+- graphismes originaux inclus avec rendu procédural de secours ;
 - moteur logique indépendant de Pygame et tests unitaires.
 
 ## Installation
@@ -87,9 +90,12 @@ detox_numerique/
 ├── SUJET_TP.md                   version distribuable aux élèves
 ├── GUIDE_ENSEIGNANT.md           progression et éléments de correction
 ├── ANIMATIONS_V2.md              machine à états et personnalisation
+├── SPRITES_CONNECTES.md          convention des 16 masques
 ├── LICENSE.txt
 ├── assets/
-│   └── eco_bits_atlas.png         atlas transparent 2 × 2
+│   ├── eco_bits_atlas.png         quatre noyaux des créatures
+│   ├── connector_materials.png    quatre matières de liaison
+│   └── connected/                 64 PNG, atlas, aperçu et manifeste
 ├── detox_game/
 │   ├── config.py                 constantes et 13 adversaires
 │   ├── core.py                   grille, paire, groupes, chaînes
@@ -101,6 +107,8 @@ detox_numerique/
 ├── starter/
 │   ├── README.md
 │   └── algorithmes.py            quatre fonctions à compléter
+├── tools/
+│   └── generate_connected_sprites.py
 └── tests/
     └── test_core.py
 ```

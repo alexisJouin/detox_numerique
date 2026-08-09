@@ -76,6 +76,24 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(result.garbage_cleared, 1)
         self.assertEqual(board.grid[3][2], 0)
 
+    def test_connection_masks_cover_directions(self) -> None:
+        board = Board(width=5, height=5)
+        center = (2, 2)
+        for x, y in (center, (2, 1), (3, 2), (2, 3), (1, 2)):
+            board.grid[y][x] = DATA
+
+        self.assertEqual(board.connection_mask(2, 2), 15)
+        self.assertEqual(board.connection_mask(2, 1), 4)
+        self.assertEqual(board.connection_mask(3, 2), 8)
+        self.assertEqual(board.connection_mask(2, 3), 1)
+        self.assertEqual(board.connection_mask(1, 2), 2)
+
+    def test_different_colors_do_not_connect(self) -> None:
+        board = Board(width=2, height=1)
+        board.grid[0] = [DATA, ENERGY]
+        self.assertEqual(board.connection_mask(0, 0), 0)
+        self.assertEqual(board.connection_mask(1, 0), 0)
+
     def test_garbage_overflow_sets_game_over(self) -> None:
         board = Board(width=2, height=2)
         remaining = board.add_garbage(5, random.Random(0))

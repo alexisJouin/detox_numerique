@@ -1,0 +1,356 @@
+{
+  "tile_size": 48,
+  "mask_bits": {
+    "north": 1,
+    "east": 2,
+    "south": 4,
+    "west": 8
+  },
+  "atlas": "connected_atlas.png",
+  "types": {
+    "1": {
+      "slug": "data",
+      "row": 0,
+      "sprites": [
+        {
+          "mask": 0,
+          "name": "isolated",
+          "file": "data/data_00_isolated.png"
+        },
+        {
+          "mask": 1,
+          "name": "n",
+          "file": "data/data_01_n.png"
+        },
+        {
+          "mask": 2,
+          "name": "e",
+          "file": "data/data_02_e.png"
+        },
+        {
+          "mask": 3,
+          "name": "ne",
+          "file": "data/data_03_ne.png"
+        },
+        {
+          "mask": 4,
+          "name": "s",
+          "file": "data/data_04_s.png"
+        },
+        {
+          "mask": 5,
+          "name": "ns",
+          "file": "data/data_05_ns.png"
+        },
+        {
+          "mask": 6,
+          "name": "es",
+          "file": "data/data_06_es.png"
+        },
+        {
+          "mask": 7,
+          "name": "nes",
+          "file": "data/data_07_nes.png"
+        },
+        {
+          "mask": 8,
+          "name": "w",
+          "file": "data/data_08_w.png"
+        },
+        {
+          "mask": 9,
+          "name": "nw",
+          "file": "data/data_09_nw.png"
+        },
+        {
+          "mask": 10,
+          "name": "ew",
+          "file": "data/data_10_ew.png"
+        },
+        {
+          "mask": 11,
+          "name": "new",
+          "file": "data/data_11_new.png"
+        },
+        {
+          "mask": 12,
+          "name": "sw",
+          "file": "data/data_12_sw.png"
+        },
+        {
+          "mask": 13,
+          "name": "nsw",
+          "file": "data/data_13_nsw.png"
+        },
+        {
+          "mask": 14,
+          "name": "esw",
+          "file": "data/data_14_esw.png"
+        },
+        {
+          "mask": 15,
+          "name": "nesw",
+          "file": "data/data_15_nesw.png"
+        }
+      ]
+    },
+    "2": {
+      "slug": "energy",
+      "row": 1,
+      "sprites": [
+        {
+          "mask": 0,
+          "name": "isolated",
+          "file": "energy/energy_00_isolated.png"
+        },
+        {
+          "mask": 1,
+          "name": "n",
+          "file": "energy/energy_01_n.png"
+        },
+        {
+          "mask": 2,
+          "name": "e",
+          "file": "energy/energy_02_e.png"
+        },
+        {
+          "mask": 3,
+          "name": "ne",
+          "file": "energy/energy_03_ne.png"
+        },
+        {
+          "mask": 4,
+          "name": "s",
+          "file": "energy/energy_04_s.png"
+        },
+        {
+          "mask": 5,
+          "name": "ns",
+          "file": "energy/energy_05_ns.png"
+        },
+        {
+          "mask": 6,
+          "name": "es",
+          "file": "energy/energy_06_es.png"
+        },
+        {
+          "mask": 7,
+          "name": "nes",
+          "file": "energy/energy_07_nes.png"
+        },
+        {
+          "mask": 8,
+          "name": "w",
+          "file": "energy/energy_08_w.png"
+        },
+        {
+          "mask": 9,
+          "name": "nw",
+          "file": "energy/energy_09_nw.png"
+        },
+        {
+          "mask": 10,
+          "name": "ew",
+          "file": "energy/energy_10_ew.png"
+        },
+        {
+          "mask": 11,
+          "name": "new",
+          "file": "energy/energy_11_new.png"
+        },
+        {
+          "mask": 12,
+          "name": "sw",
+          "file": "energy/energy_12_sw.png"
+        },
+        {
+          "mask": 13,
+          "name": "nsw",
+          "file": "energy/energy_13_nsw.png"
+        },
+        {
+          "mask": 14,
+          "name": "esw",
+          "file": "energy/energy_14_esw.png"
+        },
+        {
+          "mask": 15,
+          "name": "nesw",
+          "file": "energy/energy_15_nesw.png"
+        }
+      ]
+    },
+    "3": {
+      "slug": "device",
+      "row": 2,
+      "sprites": [
+        {
+          "mask": 0,
+          "name": "isolated",
+          "file": "device/device_00_isolated.png"
+        },
+        {
+          "mask": 1,
+          "name": "n",
+          "file": "device/device_01_n.png"
+        },
+        {
+          "mask": 2,
+          "name": "e",
+          "file": "device/device_02_e.png"
+        },
+        {
+          "mask": 3,
+          "name": "ne",
+          "file": "device/device_03_ne.png"
+        },
+        {
+          "mask": 4,
+          "name": "s",
+          "file": "device/device_04_s.png"
+        },
+        {
+          "mask": 5,
+          "name": "ns",
+          "file": "device/device_05_ns.png"
+        },
+        {
+          "mask": 6,
+          "name": "es",
+          "file": "device/device_06_es.png"
+        },
+        {
+          "mask": 7,
+          "name": "nes",
+          "file": "device/device_07_nes.png"
+        },
+        {
+          "mask": 8,
+          "name": "w",
+          "file": "device/device_08_w.png"
+        },
+        {
+          "mask": 9,
+          "name": "nw",
+          "file": "device/device_09_nw.png"
+        },
+        {
+          "mask": 10,
+          "name": "ew",
+          "file": "device/device_10_ew.png"
+        },
+        {
+          "mask": 11,
+          "name": "new",
+          "file": "device/device_11_new.png"
+        },
+        {
+          "mask": 12,
+          "name": "sw",
+          "file": "device/device_12_sw.png"
+        },
+        {
+          "mask": 13,
+          "name": "nsw",
+          "file": "device/device_13_nsw.png"
+        },
+        {
+          "mask": 14,
+          "name": "esw",
+          "file": "device/device_14_esw.png"
+        },
+        {
+          "mask": 15,
+          "name": "nesw",
+          "file": "device/device_15_nesw.png"
+        }
+      ]
+    },
+    "4": {
+      "slug": "resource",
+      "row": 3,
+      "sprites": [
+        {
+          "mask": 0,
+          "name": "isolated",
+          "file": "resource/resource_00_isolated.png"
+        },
+        {
+          "mask": 1,
+          "name": "n",
+          "file": "resource/resource_01_n.png"
+        },
+        {
+          "mask": 2,
+          "name": "e",
+          "file": "resource/resource_02_e.png"
+        },
+        {
+          "mask": 3,
+          "name": "ne",
+          "file": "resource/resource_03_ne.png"
+        },
+        {
+          "mask": 4,
+          "name": "s",
+          "file": "resource/resource_04_s.png"
+        },
+        {
+          "mask": 5,
+          "name": "ns",
+          "file": "resource/resource_05_ns.png"
+        },
+        {
+          "mask": 6,
+          "name": "es",
+          "file": "resource/resource_06_es.png"
+        },
+        {
+          "mask": 7,
+          "name": "nes",
+          "file": "resource/resource_07_nes.png"
+        },
+        {
+          "mask": 8,
+          "name": "w",
+          "file": "resource/resource_08_w.png"
+        },
+        {
+          "mask": 9,
+          "name": "nw",
+          "file": "resource/resource_09_nw.png"
+        },
+        {
+          "mask": 10,
+          "name": "ew",
+          "file": "resource/resource_10_ew.png"
+        },
+        {
+          "mask": 11,
+          "name": "new",
+          "file": "resource/resource_11_new.png"
+        },
+        {
+          "mask": 12,
+          "name": "sw",
+          "file": "resource/resource_12_sw.png"
+        },
+        {
+          "mask": 13,
+          "name": "nsw",
+          "file": "resource/resource_13_nsw.png"
+        },
+        {
+          "mask": 14,
+          "name": "esw",
+          "file": "resource/resource_14_esw.png"
+        },
+        {
+          "mask": 15,
+          "name": "nesw",
+          "file": "resource/resource_15_nesw.png"
+        }
+      ]
+    }
+  }
+}

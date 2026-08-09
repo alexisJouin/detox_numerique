@@ -51,6 +51,7 @@ class Renderer:
         self.cell_font = pygame.font.SysFont("arial", 18, bold=True)
         self.background = self._build_background()
         self.sprites = self._load_sprites()
+        self.connected_sprites = self._load_connected_sprites()
 
     def _load_sprites(self) -> dict[int, pygame.Surface]:
         """Découpe l'atlas 2×2 et recadre chaque créature sur son alpha.
@@ -95,6 +96,40 @@ class Renderer:
             )
             sprites[kind] = pygame.transform.smoothscale(cropped, size)
         return sprites
+
+    def _load_connected_sprites(self) -> dict[tuple[int, int], pygame.Surface]:
+        """Charge l'atlas de 4 lignes × 16 masques produit par l'outil V3."""
+
+        atlas_path = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "connected"
+            / "connected_atlas.png"
+        )
+        if not atlas_path.exists():
+            return {}
+        try:
+            atlas = pygame.image.load(str(atlas_path)).convert_alpha()
+        except pygame.error:
+            return {}
+        source_size = 48
+        if atlas.get_width() < 16 * source_size or atlas.get_height() < 4 * source_size:
+            return {}
+        result: dict[tuple[int, int], pygame.Surface] = {}
+        for kind in range(1, 5):
+            for link_mask in range(16):
+                area = pygame.Rect(
+                    link_mask * source_size,
+                    (kind - 1) * source_size,
+                    source_size,
+                    source_size,
+                )
+                tile = atlas.subsurface(area).copy()
+                result[(kind, link_mask)] = pygame.transform.smoothscale(
+                    tile,
+                    (CELL_SIZE, CELL_SIZE),
+                )
+        return result
 
     def _build_background(self) -> pygame.Surface:
         surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -178,12 +213,28 @@ class Renderer:
         ghost: bool = False,
         scale: float = 1.0,
         alpha: int = 255,
+        link_mask: int = 0,
     ) -> None:
         x = int(round(x))
         y = int(round(y))
         color = CELL_COLORS[kind]
         margin = 4
         rect = pygame.Rect(x + margin, y + margin, CELL_SIZE - 2 * margin, CELL_SIZE - 2 * margin)
+
+        connected = self.connected_sprites.get((kind, link_mask))
+        if connected is not None:
+            if not ghost and abs(scale - 1.0) < 0.001 and alpha == 255:
+                self.screen.blit(connected, (x, y))
+                return
+            transformed = connected.copy()
+            if abs(scale - 1.0) >= 0.001:
+                side = max(1, int(CELL_SIZE * scale))
+                transformed = pygame.transform.smoothscale(transformed, (side, side))
+            transformed.set_alpha(62 if ghost else alpha)
+            self.screen.blit(transformed, transformed.get_rect(center=rect.center))
+            if ghost:
+                pygame.draw.circle(self.screen, (*color, 88), rect.center, CELL_SIZE // 2 - 3, 2)
+            return
 
         sprite = self.sprites.get(kind)
         if sprite is not None:
@@ -252,10 +303,24 @@ class Renderer:
     def _draw_pair(self, pair: Pair | None, board_x: int, board_y: int, *, ghost: bool = False) -> None:
         if pair is None:
             return
-        for x, y, kind in pair.cells():
+        cells = list(pair.cells())
+        masks = [0, 0]
+        if cells[0][2] == cells[1][2]:
+            dx = cells[1][0] - cells[0][0]
+            dy = cells[1][1] - cells[0][1]
+            direction_bits = {(0, -1): (1, 4), (1, 0): (2, 8), (0, 1): (4, 1), (-1, 0): (8, 2)}
+            if (dx, dy) in direction_bits:
+                masks[0], masks[1] = direction_bits[(dx, dy)]
+        for index, (x, y, kind) in enumerate(cells):
             if y < 0:
                 continue
-            self.draw_cell(kind, board_x + x * CELL_SIZE, board_y + y * CELL_SIZE, ghost=ghost)
+            self.draw_cell(
+                kind,
+                board_x + x * CELL_SIZE,
+                board_y + y * CELL_SIZE,
+                ghost=ghost,
+                link_mask=masks[index],
+            )
 
     def draw_board(
         self,
@@ -293,7 +358,12 @@ class Renderer:
                 pygame.draw.rect(self.screen, GRID_LINE, rect, 1)
                 kind = player.board.grid[y][x]
                 if kind and (x, y) not in hidden:
-                    self.draw_cell(kind, rect.x, rect.y)
+                    self.draw_cell(
+                        kind,
+                        rect.x,
+                        rect.y,
+                        link_mask=player.board.connection_mask(x, y),
+                    )
 
         if player.resolution_phase == "falling":
             self._draw_falling_cells(player, board_x, board_y)
@@ -339,6 +409,11 @@ class Renderer:
                 board_x + move.x * CELL_SIZE,
                 board_y + current_y * CELL_SIZE,
                 scale=1.0 + 0.08 * math.sin(local * math.pi),
+                link_mask=(
+                    player.board.connection_mask(move.x, move.to_y)
+                    if local >= 0.72
+                    else 0
+                ),
             )
         self.screen.set_clip(old_clip)
 
@@ -364,6 +439,7 @@ class Renderer:
                 board_y + y * CELL_SIZE,
                 scale=scale,
                 alpha=alpha,
+                link_mask=player.board.connection_mask(x, y),
             )
 
             center_x = board_x + x * CELL_SIZE + CELL_SIZE // 2
